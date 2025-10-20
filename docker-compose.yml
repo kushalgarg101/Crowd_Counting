@@ -1,0 +1,44 @@
+services:
+  api1:
+    build: .
+    container_name: app1
+    ports:
+      - "8000:8000"
+    volumes:
+      - model:/model
+
+  api2:
+    build: .
+    container_name: app2
+    ports:
+      - "8001:8000"
+    volumes:
+      - model:/model
+
+  frontend:
+    build:
+      context: .
+      dockerfile: app/Dockerfile.front
+    container_name: frontend
+    ports:
+      - "9000:9000"
+    environment:
+      - DEFAULT_ENDPOINT=http://nginx/upload/
+    depends_on:
+      - api1
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - api1
+      - api2
+      - frontend
+
+volumes:
+  model:
+    name: model
